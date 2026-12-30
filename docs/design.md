@@ -1,6 +1,8 @@
 # Native Underscore: Design
 
-Status: step 1 of the [order of work](#order-of-work) is done.
+Status: `each` is in progress. This document describes the long-term plan. The code it mentions for
+`_`, `chain`, `mixin`, `AddonData` and `makeStatefulFunction`, with its tests, is on the
+`full-scaffold` branch and returns when a method needs it.
 
 ## Problem
 
@@ -114,22 +116,17 @@ and need a benchmark to justify them.
 
 ## Testing
 
-Upstream's own QUnit suite defines correctness. Its files are copied unmodified, with their MIT
-licence, and `require('..')` resolves to this addon.
+Tests live in `test/` and compare the addon with the real `underscore` package.
 
-- **Baseline:** 206 tests run in Node 26. Two of them (`noConflict (node vm)` and `Legacy Node API`)
-  test the UMD file and are skipped, so the target is **204**. The cross-document tests need a browser and do not run.
-- **Early passes mean little:** alias tests such as `_.head === _.first` pass while both are missing,
-  because `undefined === undefined`. The pass count is only meaningful for implemented methods.
 - **API check:** a test asserts $N = U$ against the real `underscore` package, a dev dependency
   pinned to 1.13.9, and asserts that aliases are the same function.
-- **Memory:** both suites also run under ASan and UBSan. A test in `test/wrapper.test.js` repeats
+- **Memory:** the tests also run under ASan and UBSan. A test in `test/wrapper.test.js` repeats
   the cycle experiment from decision 2.
 
 ## Order of work
 
-Each step ends with its part of the upstream suite passing. Steps depend only on earlier ones, except
-that upstream tests often use `_(x)`, so the wrapper comes first.
+The first goal is `each`, taken from step 4; the wrapper (step 1) comes back later. Each step ends
+with tests for its methods passing.
 
 | Step | Content | What it practises |
 | --- | --- | --- |
@@ -146,8 +143,7 @@ that upstream tests often use `_(x)`, so the wrapper comes first.
 ## Risks
 
 - **Subtle semantics.** `-0`, `NaN`, sparse arrays, surrogate pairs and `length` getters are easy to
-  get wrong. The upstream suite covers many cases, not all, so doubtful ones are compared directly
-  with the real package.
+  get wrong, so doubtful cases are compared directly with the real package.
 - **Function metadata.** Native functions report `length` 0, unlike the originals. This matters only
   to code that inspects `length`; it is an accepted difference unless a test needs it.
 - **Upstream changes.** The target stays at 1.13.9 until deliberately raised.

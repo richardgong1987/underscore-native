@@ -4,15 +4,13 @@
 Node-API through `node-addon-api`. This is a practice project: the goal is to support every Underscore
 method, not to be faster than the original.
 
-Implemented so far: the `_` wrapper, `chain` and `mixin`. See [docs/design.md](docs/design.md) for the plan.
+In progress: `each`. See [docs/design.md](docs/design.md) for the long-term plan. The `full-scaffold`
+branch holds an earlier version with the `_` wrapper, `chain` and `mixin`.
 
 ```sh
 npm install
 npm test                 # release build + our own tests
-npm run test:upstream    # Underscore's own test suite; fails until every method exists
-npm run test:upstream -- --module Chaining     # one module of it
 npm run test:asan        # our tests under AddressSanitizer and UBSan (macOS)
-npm run test:upstream:asan
 npm run build:debug      # then run with ADDON_BUILD=debug
 ```
 
@@ -21,20 +19,17 @@ the environment, so child test processes would start without it.
 
 | Path | Role |
 | --- | --- |
-| `src/addon.cpp` | Entry point: builds `_` and registers the methods |
-| `src/wrapper.cpp` | `_`, `chain`, `mixin` and the prototype methods |
-| `src/stateful_function.h` | Creates JS functions that remember a value without leaking it |
+| `src/addon.cpp` | Entry point: registers the methods of each category |
+| `src/collections.cpp` | Collection methods: `each` |
 | `index.js` | Loads the `.node` binary |
-| `test/` | Our tests, many comparing against the real `underscore` |
-| `test-upstream/` | Underscore's own tests, unmodified |
+| `test/` | Our tests, comparing against the real `underscore` |
 
 ## Adding a method
 
 1. Write it in the file of its category (see the design document). List a new `.cpp` file in
    `add_library` in `CMakeLists.txt`.
 2. Set it, and its aliases, on `methods` in a `register...Methods` function called from `Init`.
-   `mixInto` then adds it to both `_` and `_.prototype`.
-3. Run the matching upstream module.
+3. Add tests in `test/` that compare it with the real `underscore`, then run `npm test`.
 
 ## Debugging in CLion
 

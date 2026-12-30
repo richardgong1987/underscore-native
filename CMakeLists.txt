@@ -10,7 +10,7 @@ endif()
 
 add_library(addon MODULE
   src/addon.cpp
-  src/wrapper.cpp)
+  src/collections.cpp)
 
 target_compile_features(addon PRIVATE cxx_std_20)
 target_compile_options(addon PRIVATE -Wall -Wextra)

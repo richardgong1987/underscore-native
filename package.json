@@ -9,14 +9,11 @@
     "build:debug": "cmake --preset debug && cmake --build --preset debug",
     "build:asan": "cmake --preset asan && cmake --build --preset asan",
     "test": "npm run build && node --test",
-    "test:asan": "npm run build:asan && ADDON_BUILD=asan DYLD_INSERT_LIBRARIES=\"$(clang++ -print-file-name=libclang_rt.asan_osx_dynamic.dylib)\" node --test-isolation=none --test",
-    "test:upstream": "npm run build && qunit --require ./test-upstream/skip-umd-tests.cjs test-upstream",
-    "test:upstream:asan": "npm run build:asan && ADDON_BUILD=asan DYLD_INSERT_LIBRARIES=\"$(clang++ -print-file-name=libclang_rt.asan_osx_dynamic.dylib)\" node node_modules/qunit/bin/qunit.js --require ./test-upstream/skip-umd-tests.cjs test-upstream"
+    "test:asan": "npm run build:asan && ADDON_BUILD=asan DYLD_INSERT_LIBRARIES=\"$(clang++ -print-file-name=libclang_rt.asan_osx_dynamic.dylib)\" node --test-isolation=none --test"
   },
   "devDependencies": {
     "node-addon-api": "^8.9.2",
     "node-api-headers": "^1.9.0",
-    "qunit": "^2.26.0",
     "underscore": "1.13.9"
   }
 }
