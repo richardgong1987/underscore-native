@@ -1,35 +1,29 @@
 #include <napi.h>
 
-#include <numeric>
-#include <span>
+#include <memory>
+
+#include "addon_data.h"
+#include "wrapper.h"
 
 namespace {
 
-double mean(std::span<const double> values) {
-  const double sum = std::accumulate(values.begin(), values.end(), 0.0);
-  return sum / static_cast<double>(values.size());
-}
+constexpr auto kUnderscoreVersion = "1.13.9";
 
-Napi::Value Mean(const Napi::CallbackInfo& info) {
-  const Napi::Env env = info.Env();
+Napi::Object Init(Napi::Env env, Napi::Object /*exports*/) {
+  Napi::Function wrapper = createWrapper(env);
 
-  if (info.Length() != 1 || !info[0].IsTypedArray() ||
-      info[0].As<Napi::TypedArray>().TypedArrayType() != napi_float64_array) {
-    throw Napi::TypeError::New(env, "mean expects one Float64Array");
-  }
+  auto data = std::make_unique<AddonData>();
+  data->wrapper = Napi::Persistent(wrapper);
+  env.SetInstanceData(data.release());  // Node-API owns it now and deletes it on unload.
 
-  const auto values = info[0].As<Napi::Float64Array>();
-  if (values.ElementLength() == 0) {
-    throw Napi::RangeError::New(env, "mean of an empty array is undefined");
-  }
+  auto methods = Napi::Object::New(env);
+  registerWrapperMethods(methods);
+  methods.Set("default", wrapper);
+  mixInto(wrapper, methods);
 
-  // Borrowed, not copied: V8 owns this memory, so the span must not outlive this call.
-  return Napi::Number::New(env, mean({values.Data(), values.ElementLength()}));
-}
-
-Napi::Object Init(Napi::Env env, Napi::Object exports) {
-  exports.Set("mean", Napi::Function::New(env, Mean, "mean"));
-  return exports;
+  wrapper.Set("VERSION", kUnderscoreVersion);
+  wrapper.Set("_", wrapper);
+  return wrapper;  // Replaces `exports`, so require() returns `_` itself.
 }
 
 }  // namespace

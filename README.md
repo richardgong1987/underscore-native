@@ -1,12 +1,19 @@
-# node-addons
+# underscore-native
 
-Practice project for Node.js native addons in C++20, using Node-API through `node-addon-api`.
+[Underscore.js](https://underscorejs.org) implemented in C++20 as a Node.js native addon, using
+Node-API through `node-addon-api`. This is a practice project: the goal is to support every Underscore
+method, not to be faster than the original.
+
+Implemented so far: the `_` wrapper, `chain` and `mixin`. See [docs/design.md](docs/design.md) for the plan.
 
 ```sh
 npm install
-npm test            # release build + tests
-npm run test:asan   # same tests under AddressSanitizer and UBSan (macOS)
-npm run build:debug # then run with ADDON_BUILD=debug
+npm test                 # release build + our own tests
+npm run test:upstream    # Underscore's own test suite; fails until every method exists
+npm run test:upstream -- --module Chaining     # one module of it
+npm run test:asan        # our tests under AddressSanitizer and UBSan (macOS)
+npm run test:upstream:asan
+npm run build:debug      # then run with ADDON_BUILD=debug
 ```
 
 `test:asan` runs the tests in-process because the ASan runtime removes `DYLD_INSERT_LIBRARIES` from
@@ -14,17 +21,20 @@ the environment, so child test processes would start without it.
 
 | Path | Role |
 | --- | --- |
-| `src/addon.cpp` | C++ code and its JavaScript bindings |
-| `index.js` | Loads the `.node` binary and exports its functions |
-| `test/` | Tests, run from JavaScript with `node --test` |
+| `src/addon.cpp` | Entry point: builds `_` and registers the methods |
+| `src/wrapper.cpp` | `_`, `chain`, `mixin` and the prototype methods |
+| `src/stateful_function.h` | Creates JS functions that remember a value without leaking it |
+| `index.js` | Loads the `.node` binary |
+| `test/` | Our tests, many comparing against the real `underscore` |
+| `test-upstream/` | Underscore's own tests, unmodified |
 
-## Adding a function
+## Adding a method
 
-1. Write it in `src/addon.cpp` and register it in `Init`.
-2. Export it from `index.js`.
-3. Test it in `test/`.
-
-New `.cpp` files must be listed in `add_library` in `CMakeLists.txt`.
+1. Write it in the file of its category (see the design document). List a new `.cpp` file in
+   `add_library` in `CMakeLists.txt`.
+2. Set it, and its aliases, on `methods` in a `register...Methods` function called from `Init`.
+   `mixInto` then adds it to both `_` and `_.prototype`.
+3. Run the matching upstream module.
 
 ## Debugging in CLion
 

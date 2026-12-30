@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(node_addons LANGUAGES CXX)
+project(underscore_native LANGUAGES CXX)
 
 option(ADDON_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
 
@@ -8,7 +8,9 @@ if(NOT EXISTS "${NODE_MODULES}/node-addon-api/napi.h")
   message(FATAL_ERROR "Node-API headers not found. Run `npm install` first.")
 endif()
 
-add_library(addon MODULE src/addon.cpp)
+add_library(addon MODULE
+  src/addon.cpp
+  src/wrapper.cpp)
 
 target_compile_features(addon PRIVATE cxx_std_20)
 target_compile_options(addon PRIVATE -Wall -Wextra)
