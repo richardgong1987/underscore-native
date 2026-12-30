@@ -1,6 +1,6 @@
 # Native Underscore: Design
 
-Status: `each` is in progress. This document describes the long-term plan. The code it mentions for
+Status: `each` is done. This document describes the long-term plan. The code it mentions for
 `_`, `chain`, `mixin`, `AddonData` and `makeStatefulFunction`, with its tests, is on the
 `full-scaffold` branch and returns when a method needs it.
 
@@ -32,23 +32,26 @@ aliases (`map` = `collect`), so there are 124 distinct functions: `_` itself and
 All behaviour lives in C++. `index.js` only loads the binary and exports it.
 
 ```
-index.js → addon.cpp (Init) → register functions of each category → JS engine through Node-API
+index.js → addon.cpp (Init) → register function of each method → JS engine through Node-API
 ```
 
 ### Files
 
-One file per Underscore category, so a method is found where its documentation is.
+One file per method, as in Underscore's own `modules/` folder: `each` is in `src/each.cpp`, its tests in
+`test/each.test.js`, and a program to debug it in `playground/each.js`. Aliases stay with their method.
 
-| File | Methods |
+The methods by category:
+
+| Category | Methods |
 | --- | --- |
-| `src/arrays.cpp` | `first` `initial` `last` `rest` `compact` `flatten` `without` `union` `intersection` `difference` `uniq` `zip` `unzip` `object` `chunk` `range` `indexOf` `lastIndexOf` `sortedIndex` `findIndex` `findLastIndex` |
-| `src/collections.cpp` | `each` `map` `reduce` `reduceRight` `find` `filter` `findWhere` `where` `reject` `every` `some` `contains` `invoke` `pluck` `max` `min` `sortBy` `groupBy` `indexBy` `countBy` `partition` `shuffle` `sample` `toArray` `size` |
-| `src/functions.cpp` | `bind` `bindAll` `partial` `memoize` `delay` `defer` `throttle` `debounce` `once` `after` `before` `wrap` `negate` `compose` `restArguments` |
-| `src/objects.cpp` | `keys` `allKeys` `values` `pairs` `invert` `functions` `mapObject` `create` `extend` `extendOwn` `defaults` `pick` `omit` `clone` `tap` `get` `has` `property` `propertyOf` `matcher` `toPath` `findKey` `isMatch` `isEmpty` |
-| `src/predicates.cpp` | `isElement` `isArray` `isObject` `isArguments` `isFunction` `isString` `isNumber` `isFinite` `isNaN` `isBoolean` `isDate` `isRegExp` `isError` `isSymbol` `isMap` `isWeakMap` `isSet` `isWeakSet` `isArrayBuffer` `isDataView` `isTypedArray` `isNull` `isUndefined` |
-| `src/is_equal.cpp` | `isEqual` (long enough to stand alone) |
-| `src/utility.cpp` | `identity` `constant` `noop` `times` `random` `now` `uniqueId` `iteratee` `escape` `unescape` `result` `template` |
-| `src/wrapper.cpp` | `_` `chain` `mixin`, and the prototype methods (`value`, `push`, `concat`, …) |
+| Arrays | `first` `initial` `last` `rest` `compact` `flatten` `without` `union` `intersection` `difference` `uniq` `zip` `unzip` `object` `chunk` `range` `indexOf` `lastIndexOf` `sortedIndex` `findIndex` `findLastIndex` |
+| Collections | `each` `map` `reduce` `reduceRight` `find` `filter` `findWhere` `where` `reject` `every` `some` `contains` `invoke` `pluck` `max` `min` `sortBy` `groupBy` `indexBy` `countBy` `partition` `shuffle` `sample` `toArray` `size` |
+| Functions | `bind` `bindAll` `partial` `memoize` `delay` `defer` `throttle` `debounce` `once` `after` `before` `wrap` `negate` `compose` `restArguments` |
+| Objects | `keys` `allKeys` `values` `pairs` `invert` `functions` `mapObject` `create` `extend` `extendOwn` `defaults` `pick` `omit` `clone` `tap` `get` `has` `property` `propertyOf` `matcher` `toPath` `findKey` `isMatch` `isEmpty` |
+| Predicates | `isElement` `isArray` `isObject` `isArguments` `isFunction` `isString` `isNumber` `isFinite` `isNaN` `isBoolean` `isDate` `isRegExp` `isError` `isSymbol` `isMap` `isWeakMap` `isSet` `isWeakSet` `isArrayBuffer` `isDataView` `isTypedArray` `isNull` `isUndefined` |
+| Comparison | `isEqual` |
+| Utility | `identity` `constant` `noop` `times` `random` `now` `uniqueId` `iteratee` `escape` `unescape` `result` `template` |
+| Wrapper | `_` `chain` `mixin`, and the prototype methods (`value`, `push`, `concat`, …) |
 
 Shared internals (`cb`, `isArrayLike`, `toPath`, `flatten`) go in a header only once a second file
 needs them.

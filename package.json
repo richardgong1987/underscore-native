@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Underscore.js implemented in C++ as a Node.js native addon",
+  "license": "MIT",
   "main": "index.js",
   "scripts": {
     "build": "cmake --preset release && cmake --build --preset release",

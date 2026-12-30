@@ -60,4 +60,19 @@ describe('each', () => {
     const error = new Error('stop')
     assert.throws(() => _.each([1], () => { throw error }), (thrown) => thrown === error)
   })
+
+  it('visits strings, sparse arrays and numeric keys like Underscore', () => {
+    assertSameCalls('abc')
+    assertSameCalls([1, , 3])
+    assertSameCalls({ 2: 'b', 1: 'a', [Symbol('hidden')]: 'c' })
+    assertSameCalls({ length: -1 })
+    assertSameCalls(42)
+  })
+
+  it('rejects a missing iteratee only when there is something to visit', () => {
+    for (const each of [_.each, underscore.each]) {
+      assert.throws(() => each([1]), TypeError)
+      assert.doesNotThrow(() => each([]))
+    }
+  })
 })

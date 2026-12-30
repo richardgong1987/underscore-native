@@ -10,7 +10,9 @@ endif()
 
 add_library(addon MODULE
   src/addon.cpp
-  src/collections.cpp)
+  src/each.cpp)
+# Lets the debugger print JS values.
+target_sources(addon PRIVATE $<$<CONFIG:Debug>:src/debug_show.cpp>)
 
 target_compile_features(addon PRIVATE cxx_std_20)
 target_compile_options(addon PRIVATE -Wall -Wextra)
